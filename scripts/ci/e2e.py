@@ -93,7 +93,7 @@ adb("shell", "input", "keyevent", "4")  # closes the keyboard
 time.sleep(2)
 shot("search")
 for _ in range(8):
-    card = next((n for n in nodes() if n["text"] == "Kobra X" and not n["cls"].endswith("EditText") and n["y"] < 1950), None)
+    card = next((n for n in nodes() if n["text"] == "Kobra X" and not n["cls"].endswith("EditText") and n["y"] < 2150), None)
     if card:
         break
     adb("shell", "input", "swipe", "540", "1700", "540", "1100", "400")
