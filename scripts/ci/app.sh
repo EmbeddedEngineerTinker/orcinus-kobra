@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
 sudo apt-get update -q
 sudo apt-get install -y -q --no-install-recommends ninja-build ccache
-yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
+(yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
 export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$NDK_VERSION"
 export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache
 export CCACHE_DIR="$HOME/.cache/ccache" CCACHE_MAXSIZE=2G CCACHE_SLOPPINESS=pch_defines,time_macros

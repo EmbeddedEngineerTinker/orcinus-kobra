@@ -75,7 +75,7 @@ class AnycubicGcodeTest {
     /** G-code of OrcaSlicer 2.5.3 for the Kobra X that uses the filaments 1 and 3 of three. */
     @Test
     fun `the list goes into real G-code and nothing else changes`() {
-        val source = File("src/test/resources/kobra_x.gcode")
+        val source = File("src/androidTest/assets/kobra_x.gcode")
         val info = source.inputStream().use(AnycubicGcode::read)
         assertEquals(listOf(0 to 0xFF0000, 2 to 0x0000FF), info.filaments.map { it.index to it.rgb })
 

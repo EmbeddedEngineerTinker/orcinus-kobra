@@ -68,9 +68,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // The same real G-code of OrcaSlicer for the unit tests and the device test.
-    sourceSets.getByName("androidTest").assets.directories.add("src/test/resources")
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
