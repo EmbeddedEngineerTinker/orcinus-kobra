@@ -225,7 +225,8 @@ internal class AnycubicUpload(
         closePage()
         expired = false
         phase = AnycubicPhase.Preparing
-        scope.launch {
+        // A WebView lives on the main thread, whatever the scope runs on.
+        scope.launch(Dispatchers.Main) {
             val file = gcode ?: runCatching { prepare() }.getOrNull()
             gcode = file
             when {
@@ -317,7 +318,7 @@ internal class AnycubicUpload(
     /** Anycubic may change its page: without a word from it for this long, the upload has failed. */
     private fun restartTimeout() {
         timeout?.cancel()
-        timeout = scope.launch {
+        timeout = scope.launch(Dispatchers.Main) {
             delay(TIMEOUT_MILLIS)
             fail(AnycubicFailure.TIMEOUT)
         }
