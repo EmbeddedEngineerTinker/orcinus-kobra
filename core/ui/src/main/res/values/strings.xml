@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="calibration_cube_name">Test cube 20 mm</string>
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
     <string name="duration_minutes">%1$d min</string>
@@ -112,4 +112,24 @@
     <string name="obj_folder_message">%1$s names files kept next to it: %2$s. Android let the app read only the file you picked. Choose the folder it is in to load them too.</string>
     <!-- Opens the system's folder picker. -->
     <string name="obj_folder_choose">Choose folder</string>
+
+    <!-- AnycubicCloudDialog: the upload to Anycubic Cloud. -->
+    <string name="anycubic_cancel" tools:ignore="MissingTranslation">Cancel</string>
+    <string name="anycubic_close" tools:ignore="MissingTranslation">Close</string>
+    <string name="anycubic_retry" tools:ignore="MissingTranslation">Try again</string>
+    <string name="anycubic_open_app" tools:ignore="MissingTranslation">Open the Anycubic app</string>
+    <string name="anycubic_login_hint" tools:ignore="MissingTranslation">Sign in with the account of your Anycubic app. This is needed the first time only.</string>
+    <string name="anycubic_preparing" tools:ignore="MissingTranslation">Preparing the G-code…</string>
+    <string name="anycubic_connecting" tools:ignore="MissingTranslation">Connecting to Anycubic Cloud…</string>
+    <string name="anycubic_uploading" tools:ignore="MissingTranslation">Uploading…</string>
+    <string name="anycubic_done" tools:ignore="MissingTranslation">In your Anycubic Cloud</string>
+    <string name="anycubic_done_hint" tools:ignore="MissingTranslation">Open the file in the Anycubic app, choose the filament slots and start the print.</string>
+    <string name="anycubic_failed" tools:ignore="MissingTranslation">Not uploaded</string>
+    <string name="anycubic_filament" tools:ignore="MissingTranslation">Filament %1$d: %2$s</string>
+    <string name="anycubic_error_file" tools:ignore="MissingTranslation">The G-code could not be read.</string>
+    <string name="anycubic_error_webview" tools:ignore="MissingTranslation">Update Android System WebView in the Play Store.</string>
+    <string name="anycubic_error_page" tools:ignore="MissingTranslation">Anycubic Cloud cannot be reached.</string>
+    <string name="anycubic_error_timeout" tools:ignore="MissingTranslation">Anycubic Cloud did not answer. Check the internet connection.</string>
+    <string name="anycubic_error_login" tools:ignore="MissingTranslation">The login was not accepted.</string>
+    <string name="anycubic_error_rejected" tools:ignore="MissingTranslation">Anycubic Cloud refused the file.</string>
 </resources>

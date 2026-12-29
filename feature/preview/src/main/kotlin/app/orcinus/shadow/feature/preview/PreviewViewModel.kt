@@ -49,6 +49,7 @@ import app.orcinus.shadow.core.model.PrintHostType
 import app.orcinus.shadow.core.model.allSliceResultsReady
 import app.orcinus.shadow.core.model.SearchOption
 import app.orcinus.shadow.core.model.shownInPreview
+import app.orcinus.shadow.core.ui.anycubic.isAnycubicPrinter
 import app.orcinus.shadow.domain.plate.AllPlatesStats
 import app.orcinus.shadow.domain.plate.CancelPlateSlicingUseCase
 import app.orcinus.shadow.domain.plate.DismissPlateProblemUseCase
@@ -184,6 +185,8 @@ data class PreviewUiState(
     val readyForExport: Boolean = false,
     /** MainFrame::can_send_gcode(): the printer preset names a host, or the plate has no object. */
     val canSendGcode: Boolean = false,
+    /** An Anycubic printer without a host, whose G-code goes to Anycubic Cloud instead. */
+    val anycubicCloud: Boolean = false,
     /**
      * Sidebar::update_all_preset_comboboxes(): a printer that takes the sliced
      * plate as a .gcode.3mf (use_3mf) and has no host exports the plate's
@@ -533,6 +536,7 @@ private fun PlateState.toPreviewUiState(connection: PrinterConnection?, section:
     slicesCancelled = slicesCancelled,
     readyForExport = result?.printReady == true && copies().any { it.printable && it.inspection.fit == BuildVolumeFit.INSIDE },
     canSendGcode = objects.isEmpty() || !connection?.settings?.values?.get(PRINT_HOST).isNullOrEmpty(),
+    anycubicCloud = isAnycubicPrinter(connection?.settings?.values?.get(PRINTER_MODEL)) && connection?.settings?.values?.get(PRINT_HOST).isNullOrEmpty(),
     // ...without the host's page (PrintHost::get_print_host_webui()), unless it prints over Bambu Lab's network.
     exportsSlicedFile = connection?.use3mf == true && !useBblNetwork(connection) &&
         listOf(PRINT_HOST_WEBUI, PRINT_HOST).all { connection.settings.values[it].isNullOrEmpty() },
@@ -550,6 +554,7 @@ private fun PlateState.useBblNetwork(connection: PrinterConnection): Boolean =
     presets?.plateBedTypeSelectable == true && connection.settings.values[BBL_USE_PRINTHOST] != "1"
 
 private const val PRINT_HOST = "print_host"
+private const val PRINTER_MODEL = "printer_model"
 private const val PRINT_HOST_WEBUI = "print_host_webui"
 private const val HOST_TYPE = "host_type"
 private const val BBL_USE_PRINTHOST = "bbl_use_printhost"

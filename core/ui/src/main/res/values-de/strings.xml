@@ -84,4 +84,24 @@
     <string name="obj_folder_title">Material- und Texturdateien</string>
     <string name="obj_folder_message">%1$s verweist auf Dateien, die daneben liegen: %2$s. Android hat der App nur die gewählte Datei freigegeben. Wählen Sie den Ordner, in dem sie liegt, um auch diese zu laden.</string>
     <string name="obj_folder_choose">Ordner wählen</string>
+
+    <!-- AnycubicCloudDialog: the upload to Anycubic Cloud. -->
+    <string name="anycubic_cancel">Abbrechen</string>
+    <string name="anycubic_close">Schließen</string>
+    <string name="anycubic_retry">Noch einmal versuchen</string>
+    <string name="anycubic_open_app">Anycubic-App öffnen</string>
+    <string name="anycubic_login_hint">Melde dich mit dem Konto deiner Anycubic-App an. Das ist nur beim ersten Mal nötig.</string>
+    <string name="anycubic_preparing">G-Code wird vorbereitet …</string>
+    <string name="anycubic_connecting">Verbinde mit der Anycubic-Cloud …</string>
+    <string name="anycubic_uploading">Lade hoch …</string>
+    <string name="anycubic_done">In deiner Anycubic-Cloud</string>
+    <string name="anycubic_done_hint">Öffne die Datei in der Anycubic-App, ordne das Filament zu und starte den Druck.</string>
+    <string name="anycubic_failed">Nicht hochgeladen</string>
+    <string name="anycubic_filament">Filament %1$d: %2$s</string>
+    <string name="anycubic_error_file">Der G-Code konnte nicht gelesen werden.</string>
+    <string name="anycubic_error_webview">Aktualisiere „Android System WebView“ im Play Store.</string>
+    <string name="anycubic_error_page">Die Anycubic-Cloud ist nicht erreichbar.</string>
+    <string name="anycubic_error_timeout">Die Anycubic-Cloud antwortet nicht. Prüfe die Internetverbindung.</string>
+    <string name="anycubic_error_login">Die Anmeldung wurde nicht angenommen.</string>
+    <string name="anycubic_error_rejected">Die Anycubic-Cloud hat die Datei abgelehnt.</string>
 </resources>

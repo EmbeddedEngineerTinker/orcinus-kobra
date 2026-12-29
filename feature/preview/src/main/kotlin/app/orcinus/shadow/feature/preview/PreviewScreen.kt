@@ -138,6 +138,7 @@ import app.orcinus.shadow.core.ui.plate.SlicingNotification
 import app.orcinus.shadow.core.ui.plate.ValidationNotification
 import app.orcinus.shadow.core.ui.plate.navigatorFaceLabels
 import app.orcinus.shadow.core.ui.printTime
+import app.orcinus.shadow.core.ui.anycubic.AnycubicCloudDialog
 import app.orcinus.shadow.core.ui.settings.PrintHostJobsReport
 import app.orcinus.shadow.core.ui.settings.PrintHostQueueButton
 import app.orcinus.shadow.core.ui.settings.PrintHostQueueSheet
@@ -401,6 +402,7 @@ internal fun PreviewScreen(
     val shortcutCanvas = rememberShortcutCanvas(ShortcutPage.PREVIEW)
     val untitled = orcaString("Untitled")
     var sending by rememberSaveable { mutableStateOf(false) }
+    var anycubicShown by remember { mutableStateOf(false) }
     val context = LocalContext.current
     // A printer on Wi-Fi is a device of the local network, so the sheet opens
     // once Android 17 has asked the user for it.
@@ -613,6 +615,21 @@ internal fun PreviewScreen(
                             .weight(1f)
                             .padding(start = 8.dp),
                     )
+                } else if (state.anycubicCloud) {
+                    // An Anycubic printer has no host of its own: Anycubic's app prints from the cloud.
+                    OrcaButton(
+                        text = "Anycubic Cloud",
+                        onClick = {
+                            gcodeNameError()?.let { nameError = it } ?: run {
+                                beginExport()
+                                anycubicShown = true
+                            }
+                        },
+                        enabled = sliceValid,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 8.dp),
+                    )
                 } else {
                     OrcaButton(
                         text = stringResource(UiR.string.printer_host_send),
@@ -640,6 +657,7 @@ internal fun PreviewScreen(
             }
         }
     }
+    if (anycubicShown) AnycubicCloudDialog(gcode = onShareGcode, onClose = { anycubicShown = false })
     // A wide canvas: the size of the navigator and its buttons in the top right corner, which
     // the layer slider and the notifications keep clear of, where the plate bar ends, under
     // which the legend stands, and whether the legend is folded away.
