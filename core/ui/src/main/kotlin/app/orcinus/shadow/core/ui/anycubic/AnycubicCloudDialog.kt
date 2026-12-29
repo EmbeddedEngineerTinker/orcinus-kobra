@@ -148,8 +148,8 @@ private fun AnycubicStatus(upload: AnycubicUpload, phase: AnycubicPhase, onClose
         val progress = Modifier.fillMaxWidth().padding(top = 16.dp)
         when {
             phase is AnycubicPhase.Uploading && phase.fraction > 0f ->
-                LinearProgressIndicator(progress = { phase.fraction }, modifier = progress, color = colors.accent)
-            phase !is AnycubicPhase.Failed && phase != AnycubicPhase.Done -> LinearProgressIndicator(modifier = progress, color = colors.accent)
+                LinearProgressIndicator(progress = { phase.fraction }, modifier = progress, color = colors.accent, trackColor = colors.accentSubtle)
+            phase !is AnycubicPhase.Failed && phase != AnycubicPhase.Done -> LinearProgressIndicator(modifier = progress, color = colors.accent, trackColor = colors.accentSubtle)
         }
         upload.name?.let { name ->
             Text(name, color = colors.text, style = OrcaTheme.typography.head14, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))

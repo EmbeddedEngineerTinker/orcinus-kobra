@@ -4,7 +4,8 @@ import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.activity.compose.setContent
+import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
@@ -20,7 +21,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -28,8 +28,8 @@ import org.junit.Test
  * every request to its server here: nothing is sent to Anycubic.
  */
 class AnycubicCloudDialogTest {
-    @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>()
+    // Not Compose's test rule: its clock stands still while the test waits for the page.
+    private lateinit var activity: ActivityScenario<ComponentActivity>
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
@@ -43,10 +43,12 @@ class AnycubicCloudDialogTest {
         instrumentation.runOnMainSync { AnycubicSession(context).clear() }
         AnycubicTestHooks.onMessage = { messages += it }
         AnycubicTestHooks.responder = ::answer
+        activity = ActivityScenario.launch(ComponentActivity::class.java)
     }
 
     @After
     fun tearDown() {
+        activity.close()
         AnycubicTestHooks.onMessage = null
         AnycubicTestHooks.responder = null
     }
@@ -78,8 +80,10 @@ class AnycubicCloudDialogTest {
     private fun show() {
         val file = File(context.cacheDir, "kobra_x.gcode")
         instrumentation.context.assets.open("kobra_x.gcode").use { input -> file.outputStream().use { input.copyTo(it) } }
-        compose.setContent {
-            OrcinusTheme { AnycubicCloudDialog(gcode = { ExternalDocumentReference(Uri.fromFile(file).toString()) }, onClose = {}) }
+        activity.onActivity {
+            it.setContent {
+                OrcinusTheme { AnycubicCloudDialog(gcode = { ExternalDocumentReference(Uri.fromFile(file).toString()) }, onClose = {}) }
+            }
         }
     }
 
