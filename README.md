@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **This is a modified fork of [Orcinus](https://github.com/ArtLoz/-Orcinus)** (AGPL-3.0, changed since 2026-12-29), not the app of
+> Google Play. It adds an **Anycubic Cloud** button to Preview: the sliced G-code goes to your files in Anycubic Cloud, and you
+> start the print in Anycubic's app. It is not affiliated with Anycubic. Builds are under *Releases*.
+
 <div align="center">
 
 <img src="store/graphics/feature-graphic-1024x500.png" alt="Orcinus — 3D printing slicer for Android" width="100%">

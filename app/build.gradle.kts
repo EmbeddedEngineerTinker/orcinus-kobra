@@ -73,7 +73,8 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "app.orcinus.shadow"
+        // The fork installs beside the Orcinus of Google Play.
+        applicationId = "app.orcinus.shadow.kobra"
         minSdk = 29
         targetSdk = 37
         versionCode = appVersionCode.get()

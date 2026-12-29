@@ -1,0 +1,118 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: 28.2.13676358
+
+jobs:
+  # The app's own tests, and the upload on an emulator with Anycubic's real page and simulated server answers.
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: true }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { validate-wrappers: true }
+      - name: Free disk space for the emulator
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
+      - name: Unit tests
+        run: ./gradlew :core:ui:testDebugUnitTest :feature:preview:testDebugUnitTest :core:ui:assembleDebugAndroidTest
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Device test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 4096M
+          disable-animations: true
+          script: bash scripts/ci/anycubic-device-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: device-test, path: device-test/ }
+
+  # OrcaSlicer's libraries for Android: about an hour, then from the cache.
+  deps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: { key: "${{ steps.key.outputs.key }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        run: echo "key=deps-$(cat upstream/orca.lock.json $(git ls-files engine/deps engine/cmake) | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache/restore@v4
+        with: { path: engine/build/deps-arm64/prefix, key: "${{ steps.key.outputs.key }}", lookup-only: true }
+      - name: Fetch OrcaSlicer
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: git submodule update --init --depth 1 upstream/OrcaSlicer
+      - name: Build the libraries
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: scripts/ci/engine-deps.sh
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with: { path: engine/build/deps-arm64/prefix, key: "${{ steps.key.outputs.key }}" }
+
+  app:
+    needs: deps
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: true }
+      - uses: actions/cache/restore@v4
+        with: { path: engine/build/deps-arm64/prefix, key: "${{ needs.deps.outputs.key }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: ~/.cache/ccache, key: "ccache-${{ github.run_id }}", restore-keys: ccache- }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the app
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          ORCINUS_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          ORCINUS_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          ORCINUS_KEY_ALIAS: orcinuskobra
+        run: scripts/ci/app.sh
+      - uses: actions/cache/save@v4
+        if: always()
+        with: { path: ~/.cache/ccache, key: "ccache-${{ github.run_id }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: app/build/outputs/apk/release/*.apk }
+
+  release:
+    needs: [test, app]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: app }
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          mv *.apk OrcinusKobra.apk
+          gh release create "kobra-${{ github.run_number }}" OrcinusKobra.apk --target "$GITHUB_SHA" \
+            --title "Orcinus Kobra ${{ github.run_number }}" \
+            --notes "Fork of Orcinus with an upload to Anycubic Cloud. Source: this repository at ${GITHUB_SHA::7}, AGPL-3.0."
