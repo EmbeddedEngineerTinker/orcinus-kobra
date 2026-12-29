@@ -89,13 +89,24 @@ tap("Anycubic")
 tap(".*", cls="EditText")
 adb("shell", "input", "text", "Kobra%sX")
 time.sleep(3)
-adb("shell", "input", "keyevent", "111")
+adb("shell", "input", "keyevent", "4")  # closes the keyboard
+time.sleep(2)
 shot("search")
-tap(r"(Anycubic )?Kobra X")
+for _ in range(8):
+    card = next((n for n in nodes() if n["text"] == "Kobra X" and not n["cls"].endswith("EditText") and n["y"] < 1950), None)
+    if card:
+        break
+    adb("shell", "input", "swipe", "540", "1700", "540", "1100", "400")
+    time.sleep(1)
+else:
+    shot("missing")
+    sys.exit("The Kobra X is not in the list")
+adb("shell", "input", "tap", str(card["x"]), str(card["y"]))
+time.sleep(2)
 shot("printer")
 for page in range(6):
     button = find("Finish") or find("Next") or find("Done")
-    if not button:
+    if not button or find("Printer Selection") and page:
         break
     adb("shell", "input", "tap", str(button["x"]), str(button["y"]))
     time.sleep(6)
