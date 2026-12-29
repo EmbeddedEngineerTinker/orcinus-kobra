@@ -86,7 +86,7 @@ adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/app.orcinus.shadow.MainActiv
 
 wait("Printer Selection", 240)
 tap("Anycubic")
-tap("Search", cls=None)
+tap(".*", cls="EditText")
 adb("shell", "input", "text", "Kobra%sX")
 time.sleep(3)
 adb("shell", "input", "keyevent", "111")
