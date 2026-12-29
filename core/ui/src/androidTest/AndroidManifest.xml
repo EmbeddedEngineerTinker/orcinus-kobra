@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app has it; the test APK of this library needs its own to load Anycubic's page. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
