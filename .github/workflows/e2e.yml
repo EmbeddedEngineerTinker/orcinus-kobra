@@ -12,6 +12,9 @@ permissions:
 
 jobs:
   e2e:
+    strategy:
+      fail-fast: false
+      matrix: { gpu: [swangle, lavapipe] }
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -35,7 +38,8 @@ jobs:
           ram-size: 6144M
           disk-size: 6000M
           disable-animations: true
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
           script: python3 scripts/ci/e2e.py
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: e2e, path: e2e/ }
+        with: { name: "e2e-${{ matrix.gpu }}", path: e2e/ }

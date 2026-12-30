@@ -123,9 +123,16 @@ adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-t", "mod
     "--grant-read-uri-permission", "-n", f"{PACKAGE}/app.orcinus.shadow.MainActivity")
 time.sleep(20)
 shot("model")
+log = open(OUT / "logcat.txt", "wb")
+subprocess.Popen(["adb", "logcat", "-v", "time", "*:W", "OrcaSlicer:I", "ActivityManager:I"], stdout=log)
 tap("Slice plate", 120)
-button = wait("Anycubic Cloud", 420)
-time.sleep(3)
+# The emulator's software graphics may not survive the toolpaths, so the way there is kept as well.
+for second in range(12):
+    shot(f"slicing{second}")
+    if find("Anycubic Cloud"):
+        break
+    time.sleep(3)
+button = wait("Anycubic Cloud", 300)
 shot("sliced")
 for _ in range(30):
     button = find("Anycubic Cloud")
